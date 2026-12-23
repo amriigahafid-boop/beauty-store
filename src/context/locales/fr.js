@@ -1,6 +1,6 @@
 /**
  * Translations — Français (fr)
- * Default language for Lumière Beauty Store
+ * Default language for Mivano Beauty Store
  */
 const fr = {
   /* ---- Meta ---- */
@@ -9,7 +9,7 @@ const fr = {
   langLabel: "Français",
   flag:      "🇫🇷",
   meta: {
-    title: "Lumière — Beauté & Cosmétiques Premium",
+    title: "Mivano — Beauté & Cosmétiques Premium",
   },
 
   /* ---- Header / Navigation ---- */
@@ -52,8 +52,8 @@ const fr = {
     tag:            "Collection Privée • Turquie",
     title:          "L'Art du Soin Botanique",
     cta:            "Explorer la Boutique",
-    regionLabel:    "Bannière principale Lumière",
-    exclusiveBadge: "Exclusivité Lumière",
+    regionLabel:    "Bannière principale Mivano",
+    exclusiveBadge: "Exclusivité Mivano",
     viewDetails:    "Détails",
     quickAdd:       "Ajouter",
     prev:           "Diapositive précédente",
@@ -154,7 +154,7 @@ const fr = {
 
   /* ---- Luxury Guarantees Strip ---- */
   guarantees: {
-    sectionLabel: "Engagements Lumière",
+    sectionLabel: "Engagements Mivano",
     authentic: {
       title: "Authenticité Garantie 100%",
       desc:  "Importation directe auprès des laboratoires officiels en Turquie",
@@ -240,7 +240,7 @@ const fr = {
     reviews: {
       ariaLabel:     "Avis Clientes",
       eyebrow:       "★ 4.9/5 • +2 400 CLIENTES SATISFAITES AU MAROC",
-      title:         "Elles ont adopté les rituels Lumière",
+      title:         "Elles ont adopté les rituels Mivano",
       verifiedBadge: "Cliente vérifiée",
       items: [
         {
@@ -269,7 +269,7 @@ const fr = {
     faq: {
       ariaLabel: "Questions fréquentes",
       eyebrow:   "QUESTIONS FRÉQUENTES",
-      title:     "Tout savoir sur votre expérience Lumière",
+      title:     "Tout savoir sur votre expérience Mivano",
       items: [
         {
           q: "Vos produits sont-ils 100% authentiques ?",
@@ -320,7 +320,7 @@ const fr = {
 
   /* ---- Footer ---- */
   footer: {
-    brand:       "Lumière",
+    brand:       "Mivano",
     tagline:     "Soins d'exception importés directement de Turquie pour sublimer votre peau et vos cheveux au quotidien.",
     prices:      "Tous les prix en DH (MAD)",
     ssl:         "Paiement à la livraison & SSL sécurisé",

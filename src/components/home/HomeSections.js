@@ -1,6 +1,6 @@
 /**
  * HomeSections.js — Essential Luxury Store Homepage Sections
- * Lumière Beauty Store — src/components/home/HomeSections.js
+ * Mivano Beauty Store — src/components/home/HomeSections.js
  *
  * Strictly bound to active locale (`src/context/locales/`) and localized
  * product fields (`title[lang]` / `name[lang]`).

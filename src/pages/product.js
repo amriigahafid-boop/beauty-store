@@ -1,6 +1,6 @@
 /**
  * product.js — Luxury Product Detail Page (PDP) Controller
- * Lumière Beauty Store — src/pages/product.js
+ * Mivano Beauty Store — src/pages/product.js
  *
  * Renders a complete, modern luxury product page for any catalog product
  * (`product.html?id=<product-id>`), defaulting to our flagship example
@@ -261,7 +261,7 @@ function renderProductPage() {
 
             <details class="pdp-accordion">
               <summary class="pdp-accordion__summary">
-                <span>${isAr ? 'الشحن والتوصيل في المغرب' : 'Livraison & Garantie Lumière'}</span>
+                <span>${isAr ? 'الشحن والتوصيل في المغرب' : 'Livraison & Garantie Mivano'}</span>
                 <span class="pdp-accordion__icon">+</span>
               </summary>
               <div class="pdp-accordion__body">

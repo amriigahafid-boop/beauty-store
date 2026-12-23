@@ -1,6 +1,6 @@
 /**
  * i18n.js — Internationalization Engine (Single Source of Truth)
- * Lumière Beauty Store — src/context/i18n.js
+ * Mivano Beauty Store — src/context/i18n.js
  *
  * Features:
  *  - Single source of truth for active language ('fr' | 'ar')

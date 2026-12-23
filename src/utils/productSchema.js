@@ -144,7 +144,7 @@ export function createProduct(data = {}) {
     // Taxonomy
     category:    data.category    ?? CATEGORIES.SKINCARE,
     subcategory: data.subcategory ?? '',
-    brand:       data.brand       ?? 'Lumière',
+    brand:       data.brand       ?? 'Mivano',
 
     // Media
     images: {

@@ -1,6 +1,6 @@
 /**
  * main.js — Application Entry Point
- * Lumière Beauty Store — src/main.js
+ * Mivano Beauty Store — src/main.js
  *
  * Boot order (all inside DOMContentLoaded):
  *  1. i18n.init()        — load persisted language, apply dir/lang/translations

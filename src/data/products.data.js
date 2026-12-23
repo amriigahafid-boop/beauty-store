@@ -1,6 +1,6 @@
 /**
  * products.data.js — Beauty Product Catalogue
- * Lumière Beauty Store — src/data/products.data.js
+ * Mivano Beauty Store — src/data/products.data.js
  *
  * 19 Luxury Turkish & International Care Products
  * High-End Short Titles: Brand + Care Type + Key Active

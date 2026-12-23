@@ -1,6 +1,6 @@
 /**
  * ShopSection.js — Product Grid + Filter Tabs + Guarantees Component
- * Lumière Beauty Store — src/components/product/ShopSection.js
+ * Mivano Beauty Store — src/components/product/ShopSection.js
  *
  * Strictly bound to active locale (`src/context/locales/`) and localized
  * product fields (`title[lang]`, `snippet[lang]`, `description[lang]`).
@@ -366,7 +366,7 @@ class ShopSection {
       });
     });
 
-    // Wishlist toggle (LocalStorage 'lumiere_wishlist' + .is-liked SVG class)
+    // Wishlist toggle (LocalStorage 'mivano_wishlist' + .is-liked SVG class)
     this._el.querySelectorAll('.product-card__wishlist').forEach(btn => {
       btn.addEventListener('click', (e) => {
         e.preventDefault();

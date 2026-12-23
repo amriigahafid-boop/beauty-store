@@ -1,6 +1,6 @@
 /**
  * CartDrawer.js — Slide-in Cart Drawer Component
- * Lumière Beauty Store — src/components/cart/CartDrawer.js
+ * Mivano Beauty Store — src/components/cart/CartDrawer.js
  *
  * Strictly bound to active locale (`src/context/locales/`) and localized
  * product fields. Listens to `langchange` and `cartchange`.

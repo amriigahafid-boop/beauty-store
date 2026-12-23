@@ -1,6 +1,6 @@
 /**
  * HeroSlider.js — Static Luxury Editorial Banner (Mobile-First & Bilingual)
- * Lumière Beauty Store — src/components/hero/HeroSlider.js
+ * Mivano Beauty Store — src/components/hero/HeroSlider.js
  *
  * Renders a clean, static luxury banner without carousel mechanics,
  * pagination dots, navigation arrows, or overlapping cards.

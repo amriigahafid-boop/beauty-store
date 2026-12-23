@@ -1,12 +1,12 @@
 /**
  * wishlistStore.js — Reactive Wishlist State Manager (LocalStorage)
- * Lumière Beauty Store — src/context/wishlistStore.js
+ * Mivano Beauty Store — src/context/wishlistStore.js
  *
- * Manages an array of liked product IDs in localStorage ('lumiere_wishlist')
+ * Manages an array of liked product IDs in localStorage ('mivano_wishlist')
  * and dispatches 'wishlistchange' events for automatic UI & Header badge updates.
  */
 
-const STORAGE_KEY = 'lumiere_wishlist';
+const STORAGE_KEY = 'mivano_wishlist';
 const LEGACY_KEY  = 'beauty-store:wishlist';
 
 function _load() {

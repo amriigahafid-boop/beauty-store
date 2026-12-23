@@ -1,6 +1,6 @@
 /**
  * Header Component
- * Lumière Beauty Store — src/components/layout/Header.js
+ * Mivano Beauty Store — src/components/layout/Header.js
  *
  * Renders the sticky header with:
  *  - Moving Announcement Bar (translated via i18n.t('announcement'))
@@ -18,7 +18,7 @@ import { effectivePrice, compareAtPrice } from '../../services/productService.js
 
 // ── SVG Icons (inline — no external dependency needed) ─────────────────────
 const Icons = {
-  logoWordmark: `<svg class="header-logo-svg" viewBox="0 0 156 38" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lumière" direction="ltr">
+  logoWordmark: `<svg class="header-logo-svg" viewBox="0 0 156 38" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Mivano" direction="ltr">
     <text
       x="50%"
       y="28"
@@ -28,7 +28,7 @@ const Icons = {
       font-size="28"
       font-weight="600"
       letter-spacing="0.05em"
-    >Lumière</text>
+    >Mivano</text>
   </svg>`,
 
   search: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

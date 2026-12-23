@@ -1,6 +1,6 @@
 /**
  * checkout.js — Streamlined & Mobile-Optimized Checkout Page Logic
- * Lumière Beauty Store — src/pages/checkout.js
+ * Mivano Beauty Store — src/pages/checkout.js
  */
 
 import i18n         from '../context/i18n.js';

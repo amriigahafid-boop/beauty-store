@@ -10,6 +10,10 @@ import Header       from '../components/layout/Header.js';
 import CartDrawer, { showToast } from '../components/cart/CartDrawer.js';
 import { formatPrice } from '../utils/currency.js';
 
+// ── Silent COD Order Tracking Webhook (Google Sheets Apps Script) ─────────────
+const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyXzTIODMrwBLzD_MXG9oHbBpCprZvkygRKvCvWWnKKdoyK4T0tSvDoxqfJtpgojnGFYQ/exec';
+const ORDERS_BACKUP_KEY = 'mivano_orders_backup';
+
 // ── Moroccan Cities List ───────────────────────────────────────────────────────
 const MOROCCO_CITIES = [
   { value: 'casablanca', fr: 'Casablanca', ar: 'الدار البيضاء' },
@@ -494,7 +498,7 @@ function _bindCheckoutEvents(lang, summary) {
       return;
     }
 
-    // Place order simulation
+    // Build COD order payload & send silently to Google Sheets
     const btn = document.getElementById('checkout-submit-btn');
     btn.disabled = true;
     btn.classList.add('checkout-submit--loading');
@@ -510,12 +514,63 @@ function _bindCheckoutEvents(lang, summary) {
       document.head.appendChild(s);
     }
 
-    setTimeout(() => {
-      lastOrderId = `LUM-${Date.now().toString(36).toUpperCase().slice(-8)}`;
+    const fullnameVal = document.getElementById('field-fullname')?.value.trim() ?? '';
+    const phoneVal    = document.getElementById('field-phone')?.value.trim() ?? '';
+    const cityCode    = document.getElementById('field-city-select')?.value ?? '';
+    const cityObj     = MOROCCO_CITIES.find(c => c.value === cityCode);
+    const cityLabel   = cityObj ? cityObj.fr : cityCode;
+
+    const isFreeShipping = summary.freeShipping;
+    const shippingCost   = isFreeShipping ? 0 : 29;
+    const grandTotal     = summary.subtotal + shippingCost;
+
+    const productSummary = summary.items.map(item => {
+      const prod = products.find(p => p.id === item.productId);
+      const baseName = item.name?.fr ?? prod?.name?.fr ?? item.name?.[lang] ?? item.productId;
+      const variantPart = item.variantLabel ? ` (${item.variantLabel})` : '';
+      return summary.items.length > 1
+        ? `${baseName}${variantPart} ×${item.qty}`
+        : `${baseName}${variantPart}`;
+    }).join(' + ');
+
+    lastOrderId = `MIV-${Date.now().toString(36).toUpperCase().slice(-8)}`;
+
+    const orderPayload = {
+      orderId:  lastOrderId,
+      name:     fullnameVal,
+      phone:    phoneVal,
+      city:     cityLabel,
+      product:  productSummary,
+      quantity: summary.count,
+      totalMad: `${grandTotal} MAD`,
+    };
+
+    // Save local backup in localStorage
+    try {
+      const existing = JSON.parse(localStorage.getItem(ORDERS_BACKUP_KEY) || '[]');
+      existing.push({ ...orderPayload, createdAt: new Date().toISOString() });
+      localStorage.setItem(ORDERS_BACKUP_KEY, JSON.stringify(existing));
+    } catch (_) {
+      // Ignore storage quota errors
+    }
+
+    // Send silently via no-cors POST (no forced wa.me redirect)
+    const sendPromise = fetch(GOOGLE_SHEET_WEBHOOK_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(orderPayload),
+    }).catch(() => {});
+
+    Promise.race([
+      sendPromise,
+      new Promise(resolve => setTimeout(resolve, 1500)),
+    ]).finally(() => {
       cartStore.clear();
       currentStep = 2;
       renderConfirmation();
-    }, 1200);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   });
 }
 
@@ -525,7 +580,7 @@ function renderConfirmation() {
   const root = document.getElementById('checkout-root');
   if (!root) return;
 
-  const orderNum = lastOrderId || `LUM-${Date.now().toString(36).toUpperCase().slice(-8)}`;
+  const orderNum = lastOrderId || `MIV-${Date.now().toString(36).toUpperCase().slice(-8)}`;
 
   root.innerHTML = `
     <!-- Progress bar -->

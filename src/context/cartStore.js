@@ -12,6 +12,7 @@
 
 import { effectivePrice } from '../services/productService.js';
 import products from '../data/products.data.js';
+import { trackAddToCart } from '../utils/metaPixel.js';
 
 const STORAGE_KEY          = 'beauty-store:cart';
 const FREE_SHIPPING_THRESH = 500;   // MAD
@@ -95,6 +96,17 @@ const cartStore = {
 
     _save();
     _notify();
+
+    const unitPrice = customPrice !== null ? customPrice : effectivePrice(product);
+    const contentName = product.title?.fr ?? product.name?.fr ?? product.name?.ar ?? product.id;
+    trackAddToCart({
+      content_name: contentName,
+      content_ids: [product.id],
+      content_type: 'product',
+      quantity: qty,
+      value: Number((unitPrice * qty).toFixed(2)),
+      currency: 'MAD',
+    });
   },
 
   /**

@@ -9,6 +9,7 @@ import products     from '../data/products.data.js';
 import Header       from '../components/layout/Header.js';
 import CartDrawer, { showToast } from '../components/cart/CartDrawer.js';
 import { formatPrice } from '../utils/currency.js';
+import { trackPurchase } from '../utils/metaPixel.js';
 
 // ── Silent COD Order Tracking Webhook (Google Sheets Apps Script) ─────────────
 const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyXzTIODMrwBLzD_MXG9oHbBpCprZvkygRKvCvWWnKKdoyK4T0tSvDoxqfJtpgojnGFYQ/exec';
@@ -562,6 +563,9 @@ function _bindCheckoutEvents(lang, summary) {
       body: JSON.stringify(orderPayload),
     }).catch(() => {});
 
+    const purchaseContentIds = [...new Set(summary.items.map(item => item.productId).filter(Boolean))];
+    const purchaseNumItems   = summary.count;
+
     Promise.race([
       sendPromise,
       new Promise(resolve => setTimeout(resolve, 1500)),
@@ -569,6 +573,13 @@ function _bindCheckoutEvents(lang, summary) {
       cartStore.clear();
       currentStep = 2;
       renderConfirmation();
+      trackPurchase({
+        orderId: lastOrderId,
+        content_ids: purchaseContentIds,
+        num_items: purchaseNumItems,
+        value: grandTotal,
+        currency: 'MAD',
+      });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });
   });

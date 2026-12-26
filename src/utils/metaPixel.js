@@ -1,15 +1,13 @@
 /**
- * metaPixel.js — Portable, Consent-Gated Meta Pixel Module
+ * metaPixel.js — Portable, Auto-Initialized Meta Pixel Module
  * Mivano Beauty Store — src/utils/metaPixel.js
  *
  * Designed to work identically on Vercel, Hostinger, or any static host.
- * Uses a window singleton state so separate ES-module URLs (e.g. with ?v=42
+ * Uses a window singleton state so separate ES-module URLs (e.g. with ?v=43
  * vs bare relative imports) share identical initialization & dedup state.
- * Neither fbevents.js nor fbq('init', ...) nor any tracking event runs
- * until analytics consent is explicitly granted.
+ * Initializes automatically on page load with no visible consent banner.
+ * All operations are wrapped in try/catch so tracking errors never break the store.
  */
-
-import { mountConsentBanner } from '../components/consentBanner.js?v=42';
 
 export const META_PIXEL_ID = '1669315180757139';
 export const CONSENT_STORAGE_KEY = 'mivano_analytics_consent';
@@ -23,14 +21,14 @@ const _state =
         initialized: false,
         pageViewSent: false,
         initiateCheckoutSent: false,
-        bannerScheduled: false,
+        bootstrapped: false,
         trackedPurchaseIds: new Set(),
       })
     : {
         initialized: false,
         pageViewSent: false,
         initiateCheckoutSent: false,
-        bannerScheduled: false,
+        bootstrapped: false,
         trackedPurchaseIds: new Set(),
       };
 
@@ -61,19 +59,19 @@ function _markPurchaseTracked(orderId) {
 }
 
 /**
- * Check whether the visitor has explicitly granted analytics/pixel consent.
- * Defaults to false until consent is stored.
+ * Tracking consent defaults to enabled automatically on page load.
+ * Returns false only if explicitly set to 'denied'.
  */
 export function hasAnalyticsConsent() {
   try {
-    return localStorage.getItem(CONSENT_STORAGE_KEY) === 'granted';
+    return localStorage.getItem(CONSENT_STORAGE_KEY) !== 'denied';
   } catch (_) {
-    return false;
+    return true;
   }
 }
 
 /**
- * Persist consent choice ('granted' | 'denied') and initialize Pixel if granted.
+ * Optional consent setter kept for compatibility with external callers.
  */
 export function setAnalyticsConsent(granted) {
   try {
@@ -112,7 +110,7 @@ export function revokeAnalyticsConsent() {
 
 /**
  * Load the base Meta Pixel script, call fbq('init', META_PIXEL_ID),
- * and fire the initial PageView strictly after consent is granted.
+ * and fire the initial PageView.
  */
 export function initMetaPixel() {
   try {
@@ -161,7 +159,7 @@ export function initMetaPixel() {
 }
 
 /**
- * Safe event tracker. No-ops silently unless consent is granted and Pixel is initialized.
+ * Safe event tracker. No-ops silently unless consent is enabled and Pixel is initialized.
  */
 export function trackPixelEvent(eventName, params = undefined, isCustom = false, eventOptions = undefined) {
   try {
@@ -250,7 +248,7 @@ export function trackInitiateCheckout({
 }
 
 /**
- * Standard Event: Purchase (registered COD order, strictly gated by consent & deduplicated by orderId).
+ * Standard Event: Purchase (registered COD order, deduplicated by orderId).
  */
 export function trackPurchase({
   orderId,
@@ -260,32 +258,36 @@ export function trackPurchase({
   value,
   currency = 'MAD',
 }) {
-  const id = String(orderId || '').trim();
-  if (!id || _hasTrackedPurchase(id)) {
+  try {
+    const id = String(orderId || '').trim();
+    if (!id || _hasTrackedPurchase(id)) {
+      return false;
+    }
+
+    const sent = trackPixelEvent(
+      'Purchase',
+      {
+        content_ids: Array.isArray(content_ids) ? content_ids : [],
+        content_type,
+        num_items: Number(num_items) || 0,
+        value: Number(value) || 0,
+        currency,
+        order_id: id,
+        payment_method: 'COD',
+        payment_status: 'pending_delivery',
+        order_status: 'registered',
+      },
+      false,
+      { eventID: id }
+    );
+
+    if (sent) {
+      _markPurchaseTracked(id);
+    }
+    return sent;
+  } catch (_) {
     return false;
   }
-
-  const sent = trackPixelEvent(
-    'Purchase',
-    {
-      content_ids: Array.isArray(content_ids) ? content_ids : [],
-      content_type,
-      num_items: Number(num_items) || 0,
-      value: Number(value) || 0,
-      currency,
-      order_id: id,
-      payment_method: 'COD',
-      payment_status: 'pending_delivery',
-      order_status: 'registered',
-    },
-    false,
-    { eventID: id }
-  );
-
-  if (sent) {
-    _markPurchaseTracked(id);
-  }
-  return sent;
 }
 
 /**
@@ -298,24 +300,28 @@ export function trackCodDelivered({
   value = 0,
   currency = 'MAD',
 }) {
-  const id = String(orderId || '').trim();
-  if (!id) return false;
-  return trackPixelEvent(
-    'CODPaidOnDelivery',
-    {
-      content_ids: Array.isArray(content_ids) ? content_ids : [],
-      content_type: 'product',
-      num_items: Number(num_items) || 0,
-      value: Number(value) || 0,
-      currency,
-      order_id: id,
-      payment_method: 'COD',
-      payment_status: 'paid_on_delivery',
-      order_status: 'delivered',
-    },
-    true,
-    { eventID: `${id}_delivered` }
-  );
+  try {
+    const id = String(orderId || '').trim();
+    if (!id) return false;
+    return trackPixelEvent(
+      'CODPaidOnDelivery',
+      {
+        content_ids: Array.isArray(content_ids) ? content_ids : [],
+        content_type: 'product',
+        num_items: Number(num_items) || 0,
+        value: Number(value) || 0,
+        currency,
+        order_id: id,
+        payment_method: 'COD',
+        payment_status: 'paid_on_delivery',
+        order_status: 'delivered',
+      },
+      true,
+      { eventID: `${id}_delivered` }
+    );
+  } catch (_) {
+    return false;
+  }
 }
 
 function _maybeTrackCheckoutLoad() {
@@ -340,7 +346,7 @@ function _maybeTrackCheckoutLoad() {
   }
 }
 
-// Auto-initialize asynchronously only if consent was previously granted; otherwise mount banner
+// Auto-initialize synchronously on module load (no visible consent banner)
 try {
   if (typeof window !== 'undefined') {
     window.MivanoMetaPixel = {
@@ -359,40 +365,17 @@ try {
       trackCodDelivered,
     };
 
-    if (!_state.bannerScheduled && typeof document !== 'undefined') {
-      _state.bannerScheduled = true;
+    if (hasAnalyticsConsent()) {
+      initMetaPixel();
+    }
 
-      const onReady = () => {
-        try {
-          if (hasAnalyticsConsent()) {
-            initMetaPixel();
-            _maybeTrackCheckoutLoad();
-          } else {
-            mountConsentBanner({
-              storageKey: CONSENT_STORAGE_KEY,
-              onAccept: grantAnalyticsConsent,
-              onDecline: revokeAnalyticsConsent,
-            });
-          }
-        } catch (_) {
-          // Never allow tracking errors to crash host pages
-        }
-      };
-
-      document.addEventListener('mivanoconsentchange', ({ detail }) => {
-        try {
-          if (detail?.granted) {
-            _maybeTrackCheckoutLoad();
-          }
-        } catch (_) {
-          // Ignore errors
-        }
-      });
+    if (!_state.bootstrapped && typeof document !== 'undefined') {
+      _state.bootstrapped = true;
 
       if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', onReady, { once: true });
+        document.addEventListener('DOMContentLoaded', _maybeTrackCheckoutLoad, { once: true });
       } else {
-        setTimeout(onReady, 0);
+        _maybeTrackCheckoutLoad();
       }
     }
   }

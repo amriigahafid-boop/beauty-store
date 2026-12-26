@@ -1,19 +1,15 @@
 /**
- * consentBanner.js — Sleek Bilingual Luxury Cookie & Tracking Consent Banner
+ * consentBanner.js — Sleek Standalone Bilingual Cookie & Tracking Consent Banner
  * Mivano Beauty Store — src/components/consentBanner.js
  *
- * Portable, self-contained ES6 module (FR default / AR RTL).
+ * Portable, zero-import ES6 module (FR default / AR RTL).
  * Uses warm neutral (#FAF8F5) + luxury gold (#B59461) styling.
+ * Completely standalone to prevent circular ES-module dependencies.
  */
-
-import {
-  CONSENT_STORAGE_KEY,
-  grantAnalyticsConsent,
-  revokeAnalyticsConsent,
-} from '../utils/metaPixel.js';
 
 const BANNER_ID = 'mivano-consent-banner';
 const STYLE_ID = 'mivano-consent-style';
+const DEFAULT_STORAGE_KEY = 'mivano_analytics_consent';
 
 const COPY = {
   fr: {
@@ -40,9 +36,9 @@ function getCurrentLang() {
   return document.documentElement.lang === 'ar' ? 'ar' : 'fr';
 }
 
-function hasStoredDecision() {
+function hasStoredDecision(storageKey) {
   try {
-    const val = localStorage.getItem(CONSENT_STORAGE_KEY);
+    const val = localStorage.getItem(storageKey || DEFAULT_STORAGE_KEY);
     return val === 'granted' || val === 'denied';
   } catch (_) {
     return false;
@@ -139,7 +135,13 @@ function injectStyles() {
 function closeBanner(banner) {
   if (!banner) return;
   banner.classList.add('is-closing');
-  setTimeout(() => banner.remove(), 220);
+  setTimeout(() => {
+    try {
+      banner.remove();
+    } catch (_) {
+      // Ignore removal errors
+    }
+  }, 220);
 }
 
 function updateBannerCopy(banner) {
@@ -157,44 +159,70 @@ function updateBannerCopy(banner) {
   if (declineEl) declineEl.textContent = t.decline;
 }
 
-export function mountConsentBanner() {
-  if (typeof document === 'undefined' || hasStoredDecision()) {
-    return;
+export function mountConsentBanner({
+  storageKey = DEFAULT_STORAGE_KEY,
+  onAccept,
+  onDecline,
+} = {}) {
+  try {
+    if (typeof document === 'undefined' || !document.body) {
+      return;
+    }
+    if (hasStoredDecision(storageKey)) {
+      return;
+    }
+    if (document.getElementById(BANNER_ID)) {
+      return;
+    }
+
+    injectStyles();
+
+    const lang = getCurrentLang();
+    const t = COPY[lang] || COPY.fr;
+
+    const banner = document.createElement('aside');
+    banner.id = BANNER_ID;
+    banner.setAttribute('role', 'dialog');
+    banner.setAttribute('aria-live', 'polite');
+    banner.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
+    banner.setAttribute('aria-label', t.ariaLabel);
+
+    banner.innerHTML = `
+      <p class="mivano-consent__text">${t.text}</p>
+      <div class="mivano-consent__actions">
+        <button type="button" class="mivano-consent__btn mivano-consent__btn--decline" data-consent-action="decline">${t.decline}</button>
+        <button type="button" class="mivano-consent__btn mivano-consent__btn--accept" data-consent-action="accept">${t.accept}</button>
+      </div>
+    `;
+
+    banner.querySelector('[data-consent-action="accept"]')?.addEventListener('click', () => {
+      try {
+        if (typeof onAccept === 'function') onAccept();
+      } catch (_) {
+        // Never allow tracking errors to break UI
+      }
+      closeBanner(banner);
+    });
+
+    banner.querySelector('[data-consent-action="decline"]')?.addEventListener('click', () => {
+      try {
+        if (typeof onDecline === 'function') onDecline();
+      } catch (_) {
+        // Never allow tracking errors to break UI
+      }
+      closeBanner(banner);
+    });
+
+    document.addEventListener('langchange', () => {
+      try {
+        updateBannerCopy(banner);
+      } catch (_) {
+        // Ignore copy update errors
+      }
+    });
+
+    document.body.appendChild(banner);
+  } catch (_) {
+    // Fail silently so storefront scripts never crash
   }
-  if (document.getElementById(BANNER_ID)) {
-    return;
-  }
-
-  injectStyles();
-
-  const lang = getCurrentLang();
-  const t = COPY[lang] || COPY.fr;
-
-  const banner = document.createElement('aside');
-  banner.id = BANNER_ID;
-  banner.setAttribute('role', 'dialog');
-  banner.setAttribute('aria-live', 'polite');
-  banner.setAttribute('dir', lang === 'ar' ? 'rtl' : 'ltr');
-  banner.setAttribute('aria-label', t.ariaLabel);
-
-  banner.innerHTML = `
-    <p class="mivano-consent__text">${t.text}</p>
-    <div class="mivano-consent__actions">
-      <button type="button" class="mivano-consent__btn mivano-consent__btn--decline" data-consent-action="decline">${t.decline}</button>
-      <button type="button" class="mivano-consent__btn mivano-consent__btn--accept" data-consent-action="accept">${t.accept}</button>
-    </div>
-  `;
-
-  banner.querySelector('[data-consent-action="accept"]')?.addEventListener('click', () => {
-    grantAnalyticsConsent();
-    closeBanner(banner);
-  });
-
-  banner.querySelector('[data-consent-action="decline"]')?.addEventListener('click', () => {
-    revokeAnalyticsConsent();
-    closeBanner(banner);
-  });
-
-  document.addEventListener('langchange', () => updateBannerCopy(banner));
-  document.body.appendChild(banner);
 }

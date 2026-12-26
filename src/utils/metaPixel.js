@@ -3,25 +3,40 @@
  * Mivano Beauty Store — src/utils/metaPixel.js
  *
  * Designed to work identically on Vercel, Hostinger, or any static host.
+ * Uses a window singleton state so separate ES-module URLs (e.g. with ?v=42
+ * vs bare relative imports) share identical initialization & dedup state.
  * Neither fbevents.js nor fbq('init', ...) nor any tracking event runs
  * until analytics consent is explicitly granted.
  */
 
-import { mountConsentBanner } from '../components/consentBanner.js';
+import { mountConsentBanner } from '../components/consentBanner.js?v=42';
 
 export const META_PIXEL_ID = '1669315180757139';
 export const CONSENT_STORAGE_KEY = 'mivano_analytics_consent';
 const CART_STORAGE_KEY = 'beauty-store:cart';
 const TRACKED_PURCHASES_KEY = 'mivano_pixel_tracked_purchases';
 
-let _initialized = false;
-let _pageViewSent = false;
-let _initiateCheckoutSent = false;
-const _trackedPurchaseIds = new Set();
+// Shared singleton state across any duplicate ES-module URL evaluations
+const _state =
+  typeof window !== 'undefined'
+    ? (window.__MIVANO_PIXEL_STATE__ = window.__MIVANO_PIXEL_STATE__ || {
+        initialized: false,
+        pageViewSent: false,
+        initiateCheckoutSent: false,
+        bannerScheduled: false,
+        trackedPurchaseIds: new Set(),
+      })
+    : {
+        initialized: false,
+        pageViewSent: false,
+        initiateCheckoutSent: false,
+        bannerScheduled: false,
+        trackedPurchaseIds: new Set(),
+      };
 
 function _hasTrackedPurchase(orderId) {
   if (!orderId) return true;
-  if (_trackedPurchaseIds.has(orderId)) return true;
+  if (_state.trackedPurchaseIds.has(orderId)) return true;
   try {
     const saved = JSON.parse(localStorage.getItem(TRACKED_PURCHASES_KEY) || '[]');
     return Array.isArray(saved) && saved.includes(orderId);
@@ -32,7 +47,7 @@ function _hasTrackedPurchase(orderId) {
 
 function _markPurchaseTracked(orderId) {
   if (!orderId) return;
-  _trackedPurchaseIds.add(orderId);
+  _state.trackedPurchaseIds.add(orderId);
   try {
     const saved = JSON.parse(localStorage.getItem(TRACKED_PURCHASES_KEY) || '[]');
     const next = Array.isArray(saved) ? saved : [];
@@ -61,24 +76,30 @@ export function hasAnalyticsConsent() {
  * Persist consent choice ('granted' | 'denied') and initialize Pixel if granted.
  */
 export function setAnalyticsConsent(granted) {
-  const value = granted ? 'granted' : 'denied';
   try {
-    localStorage.setItem(CONSENT_STORAGE_KEY, value);
+    const value = granted ? 'granted' : 'denied';
+    try {
+      localStorage.setItem(CONSENT_STORAGE_KEY, value);
+    } catch (_) {
+      // Ignore storage restrictions
+    }
+
+    if (granted) {
+      initMetaPixel();
+    } else if (typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('consent', 'revoke');
+    }
+
+    if (typeof document !== 'undefined') {
+      document.dispatchEvent(
+        new CustomEvent('mivanoconsentchange', { detail: { granted: Boolean(granted) } })
+      );
+    }
+
+    return Boolean(granted);
   } catch (_) {
-    // Ignore storage restrictions
+    return false;
   }
-
-  if (granted) {
-    initMetaPixel();
-  } else if (typeof window.fbq === 'function') {
-    window.fbq('consent', 'revoke');
-  }
-
-  document.dispatchEvent(
-    new CustomEvent('mivanoconsentchange', { detail: { granted: Boolean(granted) } })
-  );
-
-  return Boolean(granted);
 }
 
 export function grantAnalyticsConsent() {
@@ -94,72 +115,80 @@ export function revokeAnalyticsConsent() {
  * and fire the initial PageView strictly after consent is granted.
  */
 export function initMetaPixel() {
-  if (!hasAnalyticsConsent()) {
+  try {
+    if (!hasAnalyticsConsent()) {
+      return false;
+    }
+
+    if (typeof window === 'undefined' || typeof document === 'undefined') {
+      return false;
+    }
+
+    if (!_state.initialized) {
+      /* eslint-disable */
+      !(function (f, b, e, v, n, t, s) {
+        if (f.fbq) return;
+        n = f.fbq = function () {
+          n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
+        };
+        if (!f._fbq) f._fbq = n;
+        n.push = n;
+        n.loaded = !0;
+        n.version = '2.0';
+        n.queue = [];
+        t = b.createElement(e);
+        t.async = !0;
+        t.src = v;
+        s = b.getElementsByTagName(e)[0];
+        if (s && s.parentNode) {
+          s.parentNode.insertBefore(t, s);
+        } else if (b.head) {
+          b.head.appendChild(t);
+        }
+      })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      /* eslint-enable */
+
+      window.fbq('consent', 'grant');
+      window.fbq('init', META_PIXEL_ID);
+      _state.initialized = true;
+    }
+
+    trackPageView();
+    return true;
+  } catch (_) {
     return false;
   }
-
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return false;
-  }
-
-  if (!_initialized) {
-    /* eslint-disable */
-    !(function (f, b, e, v, n, t, s) {
-      if (f.fbq) return;
-      n = f.fbq = function () {
-        n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments);
-      };
-      if (!f._fbq) f._fbq = n;
-      n.push = n;
-      n.loaded = !0;
-      n.version = '2.0';
-      n.queue = [];
-      t = b.createElement(e);
-      t.async = !0;
-      t.src = v;
-      s = b.getElementsByTagName(e)[0];
-      if (s && s.parentNode) {
-        s.parentNode.insertBefore(t, s);
-      } else {
-        b.head.appendChild(t);
-      }
-    })(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js');
-    /* eslint-enable */
-
-    window.fbq('consent', 'grant');
-    window.fbq('init', META_PIXEL_ID);
-    _initialized = true;
-  }
-
-  trackPageView();
-  return true;
 }
 
 /**
  * Safe event tracker. No-ops silently unless consent is granted and Pixel is initialized.
  */
 export function trackPixelEvent(eventName, params = undefined, isCustom = false, eventOptions = undefined) {
-  if (!hasAnalyticsConsent() || !_initialized || typeof window.fbq !== 'function') {
+  try {
+    if (!hasAnalyticsConsent() || !_state.initialized || typeof window.fbq !== 'function') {
+      return false;
+    }
+    const method = isCustom ? 'trackCustom' : 'track';
+    if (eventOptions && Object.keys(eventOptions).length > 0) {
+      window.fbq(method, eventName, params || {}, eventOptions);
+    } else if (params && Object.keys(params).length > 0) {
+      window.fbq(method, eventName, params);
+    } else {
+      window.fbq(method, eventName);
+    }
+    return true;
+  } catch (_) {
     return false;
   }
-  const method = isCustom ? 'trackCustom' : 'track';
-  if (eventOptions && Object.keys(eventOptions).length > 0) {
-    window.fbq(method, eventName, params || {}, eventOptions);
-  } else if (params && Object.keys(params).length > 0) {
-    window.fbq(method, eventName, params);
-  } else {
-    window.fbq(method, eventName);
-  }
-  return true;
 }
 
 /**
  * Standard Event: PageView (fires at most once per page load).
  */
 export function trackPageView() {
-  if (_pageViewSent) return false;
+  if (_state.pageViewSent) return false;
   const sent = trackPixelEvent('PageView');
-  if (sent) _pageViewSent = true;
+  if (sent) _state.pageViewSent = true;
   return sent;
 }
 
@@ -290,10 +319,10 @@ export function trackCodDelivered({
 }
 
 function _maybeTrackCheckoutLoad() {
-  if (_initiateCheckoutSent || !hasAnalyticsConsent() || !_initialized) return;
-  if (typeof document === 'undefined' || !document.getElementById('checkout-root')) return;
-
   try {
+    if (_state.initiateCheckoutSent || !hasAnalyticsConsent() || !_state.initialized) return;
+    if (typeof document === 'undefined' || !document.getElementById('checkout-root')) return;
+
     const items = JSON.parse(localStorage.getItem(CART_STORAGE_KEY) || '[]');
     if (!Array.isArray(items) || items.length === 0) return;
 
@@ -304,53 +333,71 @@ function _maybeTrackCheckoutLoad() {
     );
 
     if (trackInitiateCheckout({ content_ids, num_items, value, currency: 'MAD' })) {
-      _initiateCheckoutSent = true;
+      _state.initiateCheckoutSent = true;
     }
   } catch (_) {
     // Ignore storage errors
   }
 }
 
-// Auto-initialize only if consent was previously granted; otherwise mount banner
-if (typeof window !== 'undefined') {
-  window.MivanoMetaPixel = {
-    id: META_PIXEL_ID,
-    hasConsent: hasAnalyticsConsent,
-    setConsent: setAnalyticsConsent,
-    grantConsent: grantAnalyticsConsent,
-    revokeConsent: revokeAnalyticsConsent,
-    init: initMetaPixel,
-    track: trackPixelEvent,
-    trackPageView,
-    trackViewContent,
-    trackAddToCart,
-    trackInitiateCheckout,
-    trackPurchase,
-    trackCodDelivered,
-  };
+// Auto-initialize asynchronously only if consent was previously granted; otherwise mount banner
+try {
+  if (typeof window !== 'undefined') {
+    window.MivanoMetaPixel = {
+      id: META_PIXEL_ID,
+      hasConsent: hasAnalyticsConsent,
+      setConsent: setAnalyticsConsent,
+      grantConsent: grantAnalyticsConsent,
+      revokeConsent: revokeAnalyticsConsent,
+      init: initMetaPixel,
+      track: trackPixelEvent,
+      trackPageView,
+      trackViewContent,
+      trackAddToCart,
+      trackInitiateCheckout,
+      trackPurchase,
+      trackCodDelivered,
+    };
 
-  const onReady = () => {
-    if (hasAnalyticsConsent()) {
-      initMetaPixel();
-      _maybeTrackCheckoutLoad();
-    } else {
-      mountConsentBanner();
-    }
-  };
+    if (!_state.bannerScheduled && typeof document !== 'undefined') {
+      _state.bannerScheduled = true;
 
-  document.addEventListener('mivanoconsentchange', ({ detail }) => {
-    if (detail?.granted) {
-      _maybeTrackCheckoutLoad();
-    }
-  });
+      const onReady = () => {
+        try {
+          if (hasAnalyticsConsent()) {
+            initMetaPixel();
+            _maybeTrackCheckoutLoad();
+          } else {
+            mountConsentBanner({
+              storageKey: CONSENT_STORAGE_KEY,
+              onAccept: grantAnalyticsConsent,
+              onDecline: revokeAnalyticsConsent,
+            });
+          }
+        } catch (_) {
+          // Never allow tracking errors to crash host pages
+        }
+      };
 
-  if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', onReady, { once: true });
-    } else {
-      onReady();
+      document.addEventListener('mivanoconsentchange', ({ detail }) => {
+        try {
+          if (detail?.granted) {
+            _maybeTrackCheckoutLoad();
+          }
+        } catch (_) {
+          // Ignore errors
+        }
+      });
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', onReady, { once: true });
+      } else {
+        setTimeout(onReady, 0);
+      }
     }
   }
+} catch (_) {
+  // Fail silently so storefront scripts never crash
 }
 
 export default {

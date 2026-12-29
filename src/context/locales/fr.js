@@ -185,7 +185,7 @@ const fr = {
           title:   "Anti-Chute & Densité",
           desc:    "Soins dermatologiques Bioxcin & Bioblas au collagène, biotine et complexe B11.",
           filter:  "hair",
-          img:     "/public/images/products/bioxcin-forte-tonic.jpg",
+          img:     "/public/images/products/bioxcin-forte-tonic.webp",
           cta:     "Voir les soins",
         },
         {
@@ -201,7 +201,7 @@ const fr = {
           title:   "Exfoliation & Peau Soyeuse",
           desc:    "Gommages au beurre de karité, vanille douce et effet froid tonifiant Let'scrub.",
           filter:  "body",
-          img:     "/public/images/products/letscrub-cold-scrub.jpg",
+          img:     "/public/images/products/letscrub-cold-scrub.webp",
           cta:     "Voir les gommages",
         },
         {
@@ -209,7 +209,7 @@ const fr = {
           title:   "Teint Unifié & Nutrition",
           desc:    "Lait éclaircissant Acide Kojique & Vitamine C, Bio-Oil et Beurre aux 7 Huiles.",
           filter:  "body",
-          img:     "/public/images/products/dermokil-kojic-lotion.jpg",
+          img:     "/public/images/products/dermokil-kojic-lotion.webp",
           cta:     "Voir les hydratants",
         },
       ],

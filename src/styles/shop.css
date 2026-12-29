@@ -673,6 +673,30 @@ svg.is-liked {
     font-size: var(--fs-xs);
   }
   .filter-tab__icon { font-size: 0.9rem; }
+}
+
+@media (max-width: 420px) {
+  .filter-tabs {
+    justify-content: center;
+    flex-wrap: nowrap;
+    gap: 5px;
+    padding-inline: 8px;
+  }
+  .filter-tab {
+    padding: 6px 9px;
+    gap: 4px;
+    font-size: 11px;
+  }
+  .filter-tab__icon {
+    font-size: 0.8rem;
+  }
+  .filter-tab__count {
+    padding: 1px 5px;
+    font-size: 9.5px;
+  }
+}
+
+@media (max-width: 768px) {
   
   /* Compact product cards */
   .product-card__image-wrap {

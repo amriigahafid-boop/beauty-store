@@ -113,7 +113,7 @@ const morfoseMilkMousse = createProduct({
   subcategory: 'hair-treatment',
   brand:       'Morfose',
   images: {
-    main:    '/public/images/products/morfose-milk-mousse.jpg',
+    main:    '/public/images/products/morfose-milk-mousse.webp',
     gallery: [],
     emoji:   '🥛',
     alt:     { fr: 'Mousse Milk Therapy — Morfose', ar: 'موس ميلك ثيرابي — Morfose' },
@@ -143,7 +143,7 @@ const hoitoSuperfoodMask = createProduct({
   subcategory: 'hair-treatment',
   brand:       'Hoito',
   images: {
-    main:    '/public/images/products/hoito-superfood-mask.jpg',
+    main:    '/public/images/products/hoito-superfood-mask.webp',
     gallery: [],
     emoji:   '🌿',
     alt:     { fr: 'Masque Superfood Sans Rinçage — Hoito', ar: 'ماسك سوبرفود المكثف — Hoito' },
@@ -163,7 +163,7 @@ const hoitoSuperfoodMask = createProduct({
 const theCeelRosemaryMask = createProduct({
   id:          'the-ceel-rosemary-hair-mask',
   sku:         'HC-TCM-022',
-  name:        { fr: 'Masque Romarin & Karité — The Ceel', ar: 'ماسك إكليل الجبل والكركديه — The Ceel' },
+  name:        { fr: 'Masque Romarin & Karité — The Ceel', ar: 'ماسك إكليل الجبل وزبدة الشيا — The Ceel' },
   tagline:     { fr: 'Soin revitalisant fortifiant aux extraits purs.', ar: 'تغذية وتقوية الشعر بخلاصة الروزماري والشيا.' },
   description: {
     fr: "Un masque d'exception signé The Ceel combinant la puissance de l'extrait de romarin, du beurre de karité et de l'huile d'argan pour régénérer la fibre capillaire. Il renforce les cheveux fragilisés, scelle les pointes sèches et apporte une hydratation intense, révélant une brillance miroir et une douceur incomparable.",
@@ -176,7 +176,7 @@ const theCeelRosemaryMask = createProduct({
     main:    '/public/images/products/the-ceel-rosemary-mask.jpg',
     gallery: [],
     emoji:   '🌿',
-    alt:     { fr: 'Masque Romarin & Karité — The Ceel', ar: 'ماسك إكليل الجبل والكركديه — The Ceel' },
+    alt:     { fr: 'Masque Romarin & Karité — The Ceel', ar: 'ماسك إكليل الجبل وزبدة الشيا — The Ceel' },
   },
   price:       { regular: 179 },
   stock:       { qty: 150, status: 'in_stock' },
@@ -263,7 +263,7 @@ const bioblasKolajenConditioner = createProduct({
   subcategory: 'hair-treatment',
   brand:       'Bioblas',
   images: {
-    main:    '/public/images/products/bioblas-kolajen-conditioner.jpg',
+    main:    '/public/images/products/bioblas-kolajen-conditioner.webp',
     gallery: [],
     emoji:   '🧴',
     alt:     { fr: 'Après-Shampooing Kératine — Bioblas', ar: 'بلسم الكيراتين والكولاجين — Bioblas' },
@@ -293,7 +293,7 @@ const theBathFactoryVanillaScrub = createProduct({
   subcategory: 'body-scrub',
   brand:       'The Bath Factory',
   images: {
-    main:    '/public/images/products/the-bath-factory-vanilla-scrub.jpg',
+    main:    '/public/images/products/the-bath-factory-vanilla-scrub.webp',
     gallery: [],
     emoji:   '✨',
     alt:     { fr: 'Gommage Douce Vanille — The Bath Factory', ar: 'مقشر الفانيليا وزبدة الشيا — The Bath Factory' },
@@ -313,7 +313,7 @@ const theBathFactoryVanillaScrub = createProduct({
 const letscrubColdScrub = createProduct({
   id:          'letscrub-cold-effect-body-scrub',
   sku:         'BC-LCS-027',
-  name:        { fr: "Gommage Cryo-Fermeté — Let's Scrub", ar: "مقشر التبريد وشد الجسم — Let'scrub" },
+  name:        { fr: "Gommage Cryo-Fermeté — Let's Scrub", ar: "مقشر التبريد وشد الجسم — Let's Scrub" },
   tagline:     { fr: 'Action tonifiante effet froid au menthol pur.', ar: 'شد ونحت ملمس البشرة بالمنثول المنعش.' },
   description: {
     fr: "Un gommage exfoliant innovant à effet froid signé Let'scrub. Formulé à base de menthol rafraîchissant et d'un complexe exclusif de 10 huiles végétales naturelles, il élimine efficacement les cellules mortes, stimule la microcirculation et aide à raffermir la peau tout en ciblant l'aspect de la cellulite. Il nourrit en profondeur pour un grain de peau lisse, tonifié et soyeux.",
@@ -321,12 +321,12 @@ const letscrubColdScrub = createProduct({
   },
   category:    'body',
   subcategory: 'body-scrub',
-  brand:       "Let'scrub",
+  brand:       "Let's Scrub",
   images: {
-    main:    '/public/images/products/letscrub-cold-scrub.jpg',
+    main:    '/public/images/products/letscrub-cold-scrub.webp',
     gallery: [],
     emoji:   '❄️',
-    alt:     { fr: "Gommage Cryo-Fermeté — Let's Scrub", ar: "مقشر التبريد وشد الجسم — Let'scrub" },
+    alt:     { fr: "Gommage Cryo-Fermeté — Let's Scrub", ar: "مقشر التبريد وشد الجسم — Let's Scrub" },
   },
   price:       { regular: 229 },
   stock:       { qty: 150, status: 'in_stock' },
@@ -353,7 +353,7 @@ const theBathFactoryDarkAmber = createProduct({
   subcategory: 'shower-gel',
   brand:       'The Bath Factory',
   images: {
-    main:    '/public/images/products/the-bath-factory-dark-amber.jpg',
+    main:    '/public/images/products/the-bath-factory-dark-amber.webp',
     gallery: [],
     emoji:   '✨',
     alt:     { fr: 'Gel Douche Dark Amber — The Bath Factory', ar: 'جل استحمام دارك أمبر — The Bath Factory' },
@@ -383,7 +383,7 @@ const dermokilKojicLotion = createProduct({
   subcategory: 'body-lotion',
   brand:       'Dermokil',
   images: {
-    main:    '/public/images/products/dermokil-kojic-lotion.jpg',
+    main:    '/public/images/products/dermokil-kojic-lotion.webp',
     gallery: [],
     emoji:   '🍊',
     alt:     { fr: 'Lait Corps Éclaircissant — Dermokil', ar: 'لوشن التفتيح بالكوجيك وفيتامين C — Dermokil' },
@@ -413,7 +413,7 @@ const beeBeautyBodySevenButter = createProduct({
   subcategory: 'body-butter',
   brand:       'Bee Beauty',
   images: {
-    main:    '/public/images/products/bee-beauty-seven-butter.jpg',
+    main:    '/public/images/products/bee-beauty-seven-butter.webp',
     gallery: [],
     emoji:   '🥥',
     alt:     { fr: 'Beurre Corporel 7 Huiles — Bee Beauty', ar: 'زبدة الجسم بـ 7 زيوت — Bee Beauty' },
@@ -443,7 +443,7 @@ const theBathFactoryVanillaMist = createProduct({
   subcategory: 'body-mist',
   brand:       'The Bath Factory',
   images: {
-    main:    '/public/images/products/the-bath-factory-vanilla-mist.jpg',
+    main:    '/public/images/products/the-bath-factory-vanilla-mist.webp',
     gallery: [],
     emoji:   '✨',
     alt:     { fr: 'Brume Corps & Cheveux Vanille — The Bath Factory', ar: 'معطر الجسم والشعر بالفانيليا — The Bath Factory' },
@@ -473,7 +473,7 @@ const bioxcinForteTonic = createProduct({
   subcategory: 'tonic',
   brand:       'Bioxcin',
   images: {
-    main:    '/public/images/products/bioxcin-forte-tonic.jpg',
+    main:    '/public/images/products/bioxcin-forte-tonic.webp',
     gallery: [],
     emoji:   '🌿',
     alt:     { fr: 'Tonique Anti-Chute Forte — Bioxcin', ar: 'تونك بيوكسين فورت المكثف — Bioxcin' },
@@ -503,7 +503,7 @@ const maybellineInstantAntiAgeEraser = createProduct({
   subcategory: 'concealer',
   brand:       'Maybelline',
   images: {
-    main:    '/public/images/products/maybelline-anti-age-eraser-01.jpg',
+    main:    '/public/images/products/maybelline-anti-age-eraser-01.webp',
     gallery: [],
     emoji:   '✨',
     alt:     { fr: 'Anti-Cernes Instant Eraser — Maybelline', ar: 'خافي عيوب إنستانت إريزر — Maybelline' },
@@ -533,7 +533,7 @@ const dermokilExfoliatingFootMask = createProduct({
   subcategory: 'foot-care',
   brand:       'Dermokil',
   images: {
-    main:    '/public/images/products/dermokil-foot-mask.jpg',
+    main:    '/public/images/products/dermokil-foot-mask.webp',
     gallery: [],
     emoji:   '👣',
     alt:     { fr: 'Chaussettes Peeling Pieds — Dermokil', ar: 'جوارب تقشير وتنعيم القدمين — Dermokil' },
@@ -563,7 +563,7 @@ const bioOilMoisturizingBodyLotion = createProduct({
   subcategory: 'body-lotion',
   brand:       'Bio-Oil',
   images: {
-    main:    '/public/images/products/bio-oil-body-lotion.jpg',
+    main:    '/public/images/products/bio-oil-body-lotion.webp',
     gallery: [],
     emoji:   '💧',
     alt:     { fr: 'Lait Hydratant Riche — Bio-Oil', ar: 'لوشن الترطيب المكثف — Bio-Oil' },

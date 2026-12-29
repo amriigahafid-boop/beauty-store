@@ -227,7 +227,7 @@ class ShopSection {
 
           <a href="product.html?id=${encodeURIComponent(product.id)}" class="product-card__image-link" aria-label="${title}">
             ${product.images?.main
-              ? `<img src="${product.images.main}" alt="${title}" class="product-card__image" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}" />`
+              ? `<img src="${product.images.main}" alt="${title}" width="400" height="400" class="product-card__image" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}" />`
               : `<div class="product-card__image">${emoji}</div>`}
           </a>
 

@@ -165,6 +165,9 @@ function renderProductPage() {
               id="pdp-main-img"
               src="${product.images.main}"
               alt="${name}"
+              width="600"
+              height="600"
+              fetchpriority="high"
               class="pdp-gallery__img"
               decoding="async"
               onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}"
@@ -225,7 +228,7 @@ function renderProductPage() {
             </div>
 
             <button type="button" class="pdp-btn-buy-now" id="pdp-buy-now">
-              <span>⚡ ${isAr ? 'اطلبي الآن — الدفع عند الاستلام' : 'Commander maintenant — Paiement à la livraison'}</span>
+              <span>⚡ ${isAr ? 'اطلبي الآن — الدفع عند الاستلام' : 'Commander maintenant (COD)'}</span>
             </button>
           </div>
 

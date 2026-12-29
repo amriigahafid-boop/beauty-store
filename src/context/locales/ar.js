@@ -185,7 +185,7 @@ const ar = {
           title:   "وقف التساقط وتكثيف الشعر",
           desc:    "تركيبات Bioxcin وBioblas الطبية بالكولاجين والبيوتين ومركب B11.",
           filter:  "hair",
-          img:     "/public/images/products/bioxcin-forte-tonic.jpg",
+          img:     "/public/images/products/bioxcin-forte-tonic.webp",
           cta:     "اكتشفي الحلول",
         },
         {
@@ -201,7 +201,7 @@ const ar = {
           title:   "تقشير الجسم والنعومة المخملية",
           desc:    "مقشرات الفانيليا وزبدة الشيا والمنثول البارد لشد البشرة.",
           filter:  "body",
-          img:     "/public/images/products/letscrub-cold-scrub.jpg",
+          img:     "/public/images/products/letscrub-cold-scrub.webp",
           cta:     "اكتشفي المقشرات",
         },
         {
@@ -209,7 +209,7 @@ const ar = {
           title:   "توحيد اللون والترطيب العميق",
           desc:    "لوشن حمض الكوجيك وفيتامين C، بايو أويل، وزبدة الـ 7 زيوت.",
           filter:  "body",
-          img:     "/public/images/products/dermokil-kojic-lotion.jpg",
+          img:     "/public/images/products/dermokil-kojic-lotion.webp",
           cta:     "تصفحي الترطيب",
         },
       ],

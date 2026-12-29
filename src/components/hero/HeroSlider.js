@@ -12,7 +12,7 @@ import i18n from '../../context/i18n.js';
 
 const HERO_BANNER = {
   key: 'slide1',
-  lifestyleImg: '/public/images/banners/lumiere-editorial-hair.jpg',
+  lifestyleImg: '/public/images/banners/lumiere-editorial-hair.webp',
   collectionHref: '#shop',
 };
 
@@ -84,6 +84,9 @@ export default class HeroSlider {
                   <img
                     src="${HERO_BANNER.lifestyleImg}"
                     alt="${titleMain} ${titleAccent}"
+                    width="1200"
+                    height="896"
+                    fetchpriority="high"
                     class="lux-bento__photo-crop"
                     loading="eager"
                     decoding="async"

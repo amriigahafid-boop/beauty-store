@@ -71,9 +71,10 @@ let isMobileSummaryOpen = false;
 // ── Helper: Form Data Preservation ────────────────────────────────────────────
 function getFormData() {
   return {
-    fullname: document.getElementById('field-fullname')?.value ?? '',
-    phone:    document.getElementById('field-phone')?.value ?? '',
-    city:     document.getElementById('field-city-select')?.value ?? '',
+    fullname:   document.getElementById('field-fullname')?.value ?? '',
+    phone:      document.getElementById('field-phone')?.value ?? '',
+    city:       document.getElementById('field-city-select')?.value ?? '',
+    cityCustom: document.getElementById('field-city-custom')?.value ?? '',
   };
 }
 
@@ -93,6 +94,15 @@ function restoreFormData(data) {
   if (ct && data.city) {
     ct.value = data.city;
     ct.closest('.form-field')?.classList.add('has-value');
+    const customWrap = document.getElementById('field-city-custom-wrap');
+    if (customWrap) {
+      customWrap.style.display = data.city === 'other' ? '' : 'none';
+    }
+  }
+  const cc = document.getElementById('field-city-custom');
+  if (cc && data.cityCustom) {
+    cc.value = data.cityCustom;
+    cc.closest('.form-field')?.classList.add('has-value');
   }
 }
 
@@ -100,6 +110,7 @@ function restoreFormData(data) {
 function renderCheckout() {
   const lang    = i18n.lang;
   const summary = cartStore.summary();
+  document.title = lang === 'ar' ? 'إتمام الطلب — ميفانو' : 'Commande — Mivano Beauté';
 
   if (currentStep === 2) {
     renderConfirmation();
@@ -167,7 +178,7 @@ function renderCheckout() {
                   <div class="summary-item">
                     <div class="summary-item__image">
                       ${imgUrl
-                        ? `<img src="${imgUrl}" alt="${name}" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}" />`
+                        ? `<img src="${imgUrl}" alt="${name}" width="64" height="64" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}" />`
                         : (item.emoji || '🧴')
                       }
                       <span class="summary-item__qty-badge">${item.qty}</span>
@@ -266,6 +277,13 @@ function renderCheckout() {
               <label for="field-city-select" class="form-field__label">${lang === 'ar' ? 'المدينة / الجهة الرئيسية *' : 'Région / Ville principale *'}</label>
               <span class="form-field__error">${lang === 'ar' ? 'يرجى اختيار مدينتكِ' : 'Veuillez sélectionner une ville'}</span>
             </div>
+
+            <!-- Conditional Custom City Input (shown when "other" is selected) -->
+            <div class="form-field" id="field-city-custom-wrap" style="display:none;">
+              <input type="text" id="field-city-custom" class="form-field__input" placeholder=" " autocomplete="address-level2" />
+              <label for="field-city-custom" class="form-field__label">${lang === 'ar' ? 'اكتبي اسم مدينتكِ *' : 'Précisez votre ville *'}</label>
+              <span class="form-field__error">${lang === 'ar' ? 'يرجى كتابة اسم مدينتكِ' : 'Veuillez préciser votre ville'}</span>
+            </div>
           </div>
 
           <!-- 2. Streamlined Shipping Method (Single Dynamic Option) -->
@@ -284,7 +302,7 @@ function renderCheckout() {
                 <div class="radio-card__dot"></div>
                 <div class="radio-card__body">
                   <div class="radio-card__title">🚚 ${lang === 'ar' ? 'توصيل قياسي إلى باب المنزل' : 'Livraison Standard à domicile'}</div>
-                  <div class="radio-card__desc">${lang === 'ar' ? 'خلال 3 – 5 أيام عمل في جميع مدن المغرب' : 'Partout au Maroc en 3 – 5 jours ouvrés'}</div>
+                  <div class="radio-card__desc">${lang === 'ar' ? 'خلال 24 إلى 48 ساعة في جميع مدن المغرب' : 'Partout au Maroc en 24h à 48h'}</div>
                 </div>
                 <div class="radio-card__price">
                   ${isFreeShipping
@@ -351,7 +369,7 @@ function renderCheckout() {
                   <div class="summary-item">
                     <div class="summary-item__image">
                       ${imgUrl
-                        ? `<img src="${imgUrl}" alt="${name}" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}" />`
+                        ? `<img src="${imgUrl}" alt="${name}" width="64" height="64" loading="lazy" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}" />`
                         : (item.emoji || '🧴')
                       }
                       <span class="summary-item__qty-badge">${item.qty}</span>
@@ -433,13 +451,27 @@ function _bindCheckoutEvents(lang, summary) {
     });
   }
 
-  // Floating label helper for select
+  // Floating label helper for select + toggle conditional custom city input
   const citySelect = document.getElementById('field-city-select');
+  const customCityWrap = document.getElementById('field-city-custom-wrap');
+  const customCityInput = document.getElementById('field-city-custom');
   if (citySelect) {
     citySelect.closest('.form-field')?.classList.add('has-value');
     citySelect.addEventListener('change', () => {
       citySelect.closest('.form-field')?.classList.add('has-value');
       citySelect.classList.remove('error');
+      const isOther = citySelect.value === 'other';
+      if (customCityWrap) {
+        customCityWrap.style.display = isOther ? '' : 'none';
+      }
+      if (customCityInput) {
+        customCityInput.required = isOther;
+        if (!isOther) {
+          customCityInput.classList.remove('error');
+        } else {
+          customCityInput.focus();
+        }
+      }
     });
   }
 
@@ -476,6 +508,13 @@ function _bindCheckoutEvents(lang, summary) {
         test: v => v && v.trim().length > 0,
       },
     ];
+
+    if (document.getElementById('field-city-select')?.value === 'other') {
+      requiredFields.push({
+        id: 'field-city-custom',
+        test: v => v && v.trim().length >= 2,
+      });
+    }
 
     let firstInvalid = null;
     requiredFields.forEach(({ id, test }) => {
@@ -518,8 +557,9 @@ function _bindCheckoutEvents(lang, summary) {
     const fullnameVal = document.getElementById('field-fullname')?.value.trim() ?? '';
     const phoneVal    = document.getElementById('field-phone')?.value.trim() ?? '';
     const cityCode    = document.getElementById('field-city-select')?.value ?? '';
+    const cityCustom  = document.getElementById('field-city-custom')?.value.trim() ?? '';
     const cityObj     = MOROCCO_CITIES.find(c => c.value === cityCode);
-    const cityLabel   = cityObj ? cityObj.fr : cityCode;
+    const cityLabel   = cityCode === 'other' && cityCustom ? cityCustom : (cityObj ? cityObj.fr : cityCode);
 
     const isFreeShipping = summary.freeShipping;
     const shippingCost   = isFreeShipping ? 0 : 29;

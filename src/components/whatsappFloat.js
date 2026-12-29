@@ -92,18 +92,34 @@ function injectStyles() {
     }
     @media (max-width: 768px) {
       #${BUTTON_ID} {
-        width: 52px;
-        height: 52px;
-        bottom: calc(20px + env(safe-area-inset-bottom, 0px));
-        right: 16px;
+        width: 50px;
+        height: 50px;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+        right: 14px;
       }
       #${BUTTON_ID} svg {
-        width: 28px;
-        height: 28px;
+        width: 26px;
+        height: 26px;
       }
       html[dir="rtl"] #${BUTTON_ID} {
         right: auto;
-        left: 16px;
+        left: 14px;
+      }
+    }
+    @media (max-width: 390px) {
+      #${BUTTON_ID} {
+        width: 46px;
+        height: 46px;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        right: 12px;
+      }
+      #${BUTTON_ID} svg {
+        width: 24px;
+        height: 24px;
+      }
+      html[dir="rtl"] #${BUTTON_ID} {
+        right: auto;
+        left: 12px;
       }
     }
     @media print {

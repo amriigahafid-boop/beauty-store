@@ -368,7 +368,7 @@
 }
 
 /* ============================================================
-   MOBILE HAMBURGER (hidden by default, shown ≤900px)
+   MOBILE HAMBURGER (hidden by default, shown ≤1024px)
    ============================================================ */
 .header__hamburger {
   display: none;
@@ -382,7 +382,7 @@
 /* ============================================================
    RESPONSIVE (Off-Canvas / Hamburger Menu & Mobile Header)
    ============================================================ */
-@media (max-width: 900px) {
+@media (max-width: 1024px) {
   .header__nav {
     display: none;
     position: absolute;

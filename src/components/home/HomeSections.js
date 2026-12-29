@@ -235,16 +235,16 @@ export default class HomeSections {
                 id="botanical-ritual-video"
                 class="hs-video-ritual__video"
                 src="/videos/botanical-hair-ritual.mp4"
+                poster="/public/images/banners/lumiere-editorial-hair.webp"
                 autoplay
                 muted
                 loop
                 playsinline
                 webkit-playsinline
-                preload="auto"
+                preload="none"
                 disablePictureInPicture
               >
                 <source src="/videos/botanical-hair-ritual.mp4" type="video/mp4" />
-                <source src="public/videos/botanical-hair-ritual.mp4" type="video/mp4" />
               </video>
             </div>
           </div>
@@ -279,6 +279,8 @@ export default class HomeSections {
                 <img
                   src="${items[0].images.main}"
                   alt="${t0}"
+                  width="180"
+                  height="180"
                   loading="lazy"
                   decoding="async"
                   onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}"
@@ -289,6 +291,8 @@ export default class HomeSections {
                 <img
                   src="${items[1].images.main}"
                   alt="${t1}"
+                  width="180"
+                  height="180"
                   loading="lazy"
                   decoding="async"
                   onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src=this.getAttribute('src').replace('/public/','/');}"

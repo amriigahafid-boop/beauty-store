@@ -328,6 +328,7 @@ const fr = {
     newsletterPlaceholder: "Votre adresse e-mail",
     subscribe:   "S'abonner",
     rights:      "Tous droits réservés.",
+    followUs:    "Suivez-nous",
     links: {
       privacy:   "Politique de confidentialité",
       terms:     "Conditions générales",

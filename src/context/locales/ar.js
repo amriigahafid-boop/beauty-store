@@ -328,6 +328,7 @@ const ar = {
     newsletterPlaceholder: "بريدك الإلكتروني",
     subscribe:   "اشتراك",
     rights:      "جميع الحقوق محفوظة.",
+    followUs:    "تابعونا",
     links: {
       privacy:   "سياسة الخصوصية",
       terms:     "الشروط والأحكام",

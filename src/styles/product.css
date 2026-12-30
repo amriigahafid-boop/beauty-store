@@ -746,8 +746,8 @@
   }
 
   .pdp-gallery__stage {
-    height: 248px;
-    max-height: 256px;
+    height: 220px;
+    max-height: 228px;
     aspect-ratio: auto;
     padding: 8px;
     border-radius: 18px;

@@ -15,6 +15,7 @@ import CartDrawer, { showToast } from '../components/cart/CartDrawer.js';
 import { formatPrice }    from '../utils/currency.js';
 import { effectivePrice, compareAtPrice } from '../services/productService.js';
 import { trackViewContent } from '../utils/metaPixel.js';
+import { trackTikTokViewContent } from '../utils/tiktokPixel.js';
 
 const DEFAULT_EXAMPLE_ID = 'the-ceel-rosemary-hair-mask';
 
@@ -63,6 +64,16 @@ function getActiveProduct() {
 
 let currentQty = 1;
 let _trackedViewContentId = null;
+let _trackedTikTokViewId = null;
+
+function _fireTikTokProductView(product) {
+  if (!product || _trackedTikTokViewId === product.id) return;
+  const name = product.title?.fr ?? product.name?.fr ?? product.name?.ar ?? product.id;
+  const price = effectivePrice(product);
+  if (trackTikTokViewContent({ id: product.id, name, price })) {
+    _trackedTikTokViewId = product.id;
+  }
+}
 
 function _fireProductViewContent(product) {
   if (!product || _trackedViewContentId === product.id) return;
@@ -102,6 +113,7 @@ function renderProductPage() {
 
   document.title = `${name} — ${i18n.t('footer.brand')}`;
   _fireProductViewContent(product);
+  _fireTikTokProductView(product);
 
   const catLabel = i18n.t(`categoryLabels.${product.category}`);
 

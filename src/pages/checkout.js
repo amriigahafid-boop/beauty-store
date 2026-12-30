@@ -10,6 +10,7 @@ import Header       from '../components/layout/Header.js';
 import CartDrawer, { showToast } from '../components/cart/CartDrawer.js';
 import { formatPrice } from '../utils/currency.js';
 import { trackPurchase } from '../utils/metaPixel.js';
+import { trackTikTokInitiateCheckout, trackTikTokCompletePayment } from '../utils/tiktokPixel.js';
 
 // ── Silent COD Order Tracking Webhook (Google Sheets Apps Script) ─────────────
 const GOOGLE_SHEET_WEBHOOK_URL = 'https://script.google.com/macros/s/AKfycbyXzTIODMrwBLzD_MXG9oHbBpCprZvkygRKvCvWWnKKdoyK4T0tSvDoxqfJtpgojnGFYQ/exec';
@@ -123,6 +124,13 @@ function renderCheckout() {
   const isFreeShipping = summary.freeShipping;
   const shippingCost   = isFreeShipping ? 0 : 29;
   const grandTotal     = summary.subtotal + shippingCost;
+
+  if (summary.items.length > 0) {
+    trackTikTokInitiateCheckout({
+      items: summary.items,
+      value: grandTotal,
+    });
+  }
 
   root.innerHTML = `
     <!-- Progress bar -->
@@ -605,6 +613,7 @@ function _bindCheckoutEvents(lang, summary) {
 
     const purchaseContentIds = [...new Set(summary.items.map(item => item.productId).filter(Boolean))];
     const purchaseNumItems   = summary.count;
+    const ttqOrderItems      = summary.items.map(item => ({ ...item }));
 
     Promise.race([
       sendPromise,
@@ -619,6 +628,11 @@ function _bindCheckoutEvents(lang, summary) {
         num_items: purchaseNumItems,
         value: grandTotal,
         currency: 'MAD',
+      });
+      trackTikTokCompletePayment({
+        orderId: lastOrderId,
+        items: ttqOrderItems,
+        value: grandTotal,
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     });

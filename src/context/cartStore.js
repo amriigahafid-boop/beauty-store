@@ -13,6 +13,7 @@
 import { effectivePrice } from '../services/productService.js';
 import products from '../data/products.data.js';
 import { trackAddToCart } from '../utils/metaPixel.js';
+import { trackTikTokAddToCart } from '../utils/tiktokPixel.js';
 
 const STORAGE_KEY          = 'beauty-store:cart';
 const FREE_SHIPPING_THRESH = 500;   // MAD
@@ -106,6 +107,12 @@ const cartStore = {
       quantity: qty,
       value: Number((unitPrice * qty).toFixed(2)),
       currency: 'MAD',
+    });
+    trackTikTokAddToCart({
+      id: product.id,
+      name: contentName,
+      quantity: qty,
+      price: unitPrice,
     });
   },
 
